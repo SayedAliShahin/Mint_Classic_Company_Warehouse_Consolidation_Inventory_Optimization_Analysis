@@ -6,6 +6,8 @@
 
 The goal is to run a structured inventory analysis, evaluate possible operational risks and to porpose recommendations supported by data.
 
+![Mint Classics Dashboard](assets/mint_classics_dashboard.png)
+
 ## Data Overview
 The analysis uses the `mintclassics` MySQL database. The key tables used in this analysis: **`warehouses` | `products` | `orderdetails` | `orders` | `customers`**
 
