@@ -24,7 +24,7 @@ Mint Classics operates 4 warehouses (`A`, `B`, `C`, and `D`) storing 555,131 uni
 Across 2003–2005, Mint Classics generated **$9.60M in revenue** and **$3.83M in gross profit** across **122 customers** and **110 products**, with recurring Q4 (November) seasonal demand spikes and top revenue concentration in the USA (`$3.27M`), Spain (`$1.10M`), and France (`$1.01M`).
 
 <p align="center">
-  <img src="Visualizations/01_Business_Overview.png" width="800" alt="Mint Classics Business Overview Dashboard" />
+  <img src="/Visualizations/Business_Overview.png" width="800" alt="Mint Classics Business Overview Dashboard" />
 </p>
 
 ---
