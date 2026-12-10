@@ -37,7 +37,7 @@ Across 2003–2005, Mint Classics generated **$9.60M in revenue** and **$3.83M i
   * **Warehouse C** (`1:32`, `1:24`, `1:50`): `124,880` → `149,154` units (**+19.44%**)
 
 <p align="center">
-  <img src="Visualizations/02_Warehouse_Closure_Feasibility.png" width="800" alt="Warehouse Closure Feasibility and Relocation Dashboard" />
+  <img src="Visualizations/Warehouse_D_Closure_Feasibility.png" width="800" alt="Warehouse Closure Feasibility and Relocation Dashboard" />
 </p>
 
 ---
