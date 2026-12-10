@@ -46,7 +46,7 @@ Across 2003–2005, Mint Classics generated **$9.60M in revenue** and **$3.83M i
 Moving all 79,380 units immediately would transfer slow-moving stock onto Warehouses A, B, and C. Screening all 23 Warehouse D products by stock coverage and demand trends identifies **4 top overstocked items totaling 30,392 units (38.3% of Warehouse D inventory)**—led by *1950's Chicago Surface Lines Streetcar* (`8,601` units) and *1964 Mercedes Tour Bus* (`8,258` units)—that should be discounted and sold down on-site prior to closure.
 
 <p align="center">
-  <img src="Visualizations/03_Warehouse_D_Overstock_Screening.png" width="800" alt="Warehouse D Overstock Screening Dashboard" />
+  <img src="Visualizations/Warehouse_D_Coverage_Analysis.png" width="800" alt="Warehouse D Overstock Screening Dashboard" />
 </p>
 
 ---
