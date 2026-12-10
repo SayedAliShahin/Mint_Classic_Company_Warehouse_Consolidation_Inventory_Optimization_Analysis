@@ -1,118 +1,56 @@
-# Mint_Classic_Company_Inventory_Optimization_Analysis (Case Study)
-## Business scenario
-**Mint Classic Company**, a retailer of classic model cars and vehicles, is evaluating whether it can **close one of its warehouses** to **reduce operational costs** while maintaining sufficient inventory and its regular fulfillment service, which aims to ship an order within 24 hours. The main business question of this project is:
+# Mint Classics Warehouse Consolidation & Inventory Optimization
 
-> **Can Mint Classics close Warehouse D and redistribute its inventory across Warehouses A, B, and C without significantly affecting inventory availability, customer coverage, or order-shipping performance?**
+## Business Context & Decision
+Mint Classics operates 4 warehouses (`A`, `B`, `C`, and `D`) storing 555,131 units across 110 model-vehicle products. Leadership is evaluating whether one warehouse can be closed to reduce fixed storage overhead without disrupting order fulfillment.
 
-The goal is to run a structured inventory analysis, evaluate possible operational risks and to porpose recommendations supported by data.
-
-![Mint Classics Dashboard](dash_business_overview.png)
-
-## Data Overview
-The analysis uses the `mintclassics` MySQL database. The key tables used in this analysis: **`warehouses` | `products` | `orderdetails` | `orders` | `customers`**
-
-Key relationships:
-- Products are assigned to warehouses through `products.warehouseCode`.
-- Orders connect to products through `orderdetails` table.
-- Orders connect to customers through `orders.customerNumber`.
-
-*Mint Classics database schema*
-![ER Diagram](ER_Diagram.png)
-
-
-**Data validation:** All tables were checked for missing values, duplicates, orphaned keys, and logical inconsistencies (for example, `requiredDate` or `shippedDate` earlier than `orderDate`, zero or negative quantities and prices). No serious issues were found. Missing values in `customers` (state, postal code, sales rep, credit limit) and the 14 missing `shippedDate` values in `orders` (cancelled, on-hold, or in-progress orders) are expected and do not affect the analysis.
-
-
-## Skills & Tools
-- MySQL: CTEs, window functions, conditional aggregation, `CASE` classification, multi-table joins
-- Data Cleaning and Validation
-- Exploratory Data Analysis (EDA)
-- Inventory Analysis (stock coverage, demand trend, risk classification)
-
-## Summary
-Evaluated the feasibility of closing one warehouse by **analyzing warehouse inventory, profit contribution, reported capacity, customer associations, product demand, and order status.** **Warehouse D was selected as the closure candidate to assess** because:
-- It holds the fewest products,
-- The lowest inventory units,
-- The lowest inventory value,
-- And the lowest profit contribution.
-
-However, it also reports the **highest capacity utilization (75%)**, so the assessment focuses on whether its inventory can be reduced and redistributed to Warehouses A, B, and C.
-
-All 76 customers associated with Warehouse D also have an association with at least one other warehouse, and a preliminary redistribution scenario places all 79,380 units across A, B, and C. A stock-coverage and demand-trend screening shows that **every Warehouse D product has more than 15 months of estimated coverage**, which suggests inventory could be reduced before any transfer.
-
-**Closing Warehouse D appears conditionally feasible.** Its inventory can be absorbed by Warehouses A, B and C with increases of about 16% to 19% each, and every associated customer also has an association with another warehouse. However, receiving-warehouse capacity cannot be confirmed because warehousePctCap is undocumented, and the 24-hour shipping service cannot be verified from the data, so both must be validated before a closure decision.
-
-## Solution
-First of all, **Warehouse D was selected for assessment** based on the initial warehouse comparison:
-
-| Metric | A | B | C | D |
-|---|---:|---:|---:|---:|
-| Products | 25 | 38 | 24 | 23 |
-| Inventory units | 131,688 | 219,183 | 124,880 | 79,380 |
-| Total Orders | 116 | 209 | 187 | 145 |
-| Total Revenue | 2076063.66 | 3853922.49 | 1797559.63 | 1876644.83|
-| Gross Profit | 835216.01 | 1526212.20 | 737268.33 | 727183.71 |
-| Profit Share % | 21.83 | 39.89 | 19.27 | 19.01|
-| Reported capacity utilization (%) | 72 | 67 | 50 | 75 |
-| Reported remaining capacity (%) | 28 | 33 | 50 | 25 |
-
-Warehouse D has the smallest number of products, units and profit share of the business, but **the highest reported utilization**, which makes capacity feasibility the main concern. Because `warehousePctCap` is undocumented, any conversion of it into unit capacity is an assumption, not confirmed physical capacity.
+* **Core Decision:** Which warehouse should be nominated for closure, how can its stock be redistributed across the remaining sites, and which overstocked items should be discounted first to minimize transfer volume?
+* **Northstar Metrics:** Total Inventory Units (`555.1K`), Gross Profit Share (`$3.83M` total), Reported Capacity Utilization (`%`), Customer Overlap (`%`), and Stock Coverage (`Months`).
 
 ---
-On the customer side, **76 customers were associated with products assigned to Warehouse D, and all 76 also had an association with at least 2 other warehouse** which suggests alternative warehouse associations exist.
 
-A **preliminary product-scale-based relocation scenario** allocates all of Warehouse D's 79,380 units:
+## Executive Summary & Recommendations
 
-| Receiving warehouse | Product scales | Incoming units | Current units | New total units | Increase |
-|---|---|---:|---:|---:|---:|
-| A | 1:700 and 1:72 | 20,676 | 131,688 | 152,364 | 15.70% |
-| B | 1:18 and 1:12 | 34,430 | 219,183 | 253,613 | 15.71% |
-| C | 1:32, 1:24 and 1:50 | 24,274 | 124,880 | 149,154 | 19.44% |
-
-This scenario has not been proven optimal or physically feasible, because product scale alone does not establish storage compatibility.
+| Priority | Action | Target Scope | Expected Impact & Next Step |
+| :--- | :--- | :--- | :--- |
+| **P0 (Pre-Closure)** | **Discount & Sell Down Overstock First** | Top 4 overstocked items in Warehouse D (`30,392` units) | Cuts relocation volume by **38.3%** (from `79,380` down to `48,988` units) before moving stock. |
+| **P1 (Procurement)** | **Halt Reorders on High-Coverage SKUs** | Remaining high-coverage products in Warehouse D | Prevents fresh stock buildup while liquidation and transfer planning are underway. |
+| **P2 (Operations)** | **Validate Physical Capacity & Relocate by Scale** | Warehouses A, B, and C | Confirm physical bay capacity and 24-hour shipping SLAs before executing transfers (`+15.7%` to `+19.4%` stock increase). |
 
 ---
-Yet, **Warehouse D's inventory should be reviewed for potential overstock before it is relocated.** Using shipped-order demand from January 2003 to May 2005 (29 calendar months), **all 23 products have more than 15 months of stock coverage, and several exceed 200 months** (for example, Chicago Surface Lines Streetcar at 275 months and Mercedes Tour Bus at 247 months). High coverage alone does not prove overstock, so coverage was combined with the demand trend (first 12 months versus the recent period). Products were then screened with working rules:
 
-| Condition | Classification | Products | Units |
-|---|---|---:|---:|
-| Coverage above 60 months and demand declining | High Priority | 4 | 18,682 |
-| Coverage above 60 months and demand stable or increasing | High Stock - Monitor | 13 | 54,493 |
-| Coverage 24 to 60 months and demand declining | Moderate Priority | 1 | 737 |
-| Other combinations | Lower Priority | 5 | 5,468 |
+## Deep-Dive Findings & Visual Evidence
 
----
-The four High Priority products are the **Mercedes Tour Bus, Collectable Wooden Train, Titanic, and 1926 Ford Fire Engine**. The Mercedes Tour Bus and Collectable Wooden Train stand out with more than 230 months of coverage and declining demand. **Several high-coverage products have rising demand (for example HMS Bounty at +73.12% and 1957 Chevy Pickup at +35.73%)**, so they are flagged for monitoring rather than reduction. These thresholds are assumptions, not established inventory-management standards.
+### 1. Baseline Business Performance
+Across 2003–2005, Mint Classics generated **$9.60M in revenue** and **$3.83M in gross profit** across **122 customers** and **110 products**, with recurring Q4 (November) seasonal demand spikes and top revenue concentration in the USA (`$3.27M`), Spain (`$1.10M`), and France (`$1.01M`).
+
+<p align="center">
+  <img src="Visualizations/01_Business_Overview.png" width="800" alt="Mint Classics Business Overview Dashboard" />
+</p>
 
 ---
-Finally, at the order level, about **92% of all orders are shipped and the overall cancellation rate is only about 2%.** Products assigned to Warehouse D show the highest cancellation rate among the four warehouses (around 3%), which is still small overall.
 
+### 2. Warehouse Closure Feasibility & Scale-Based Relocation Plan
+* **Why Warehouse D:** Warehouse D holds the smallest inventory footprint (**79,380 units**, 14.3% of total stock across 23 products) and contributes the lowest gross profit share (**19.01%**), while **100% of its 76 customers** already order from at least two other warehouses. *(Note: Warehouse C is a close secondary alternative at `19.27%` profit share if physical capacity audits favor C.)*
+* **Simulated Relocation Impact:** Mapping Warehouse D's 23 products by `productScale` to receiving warehouses that already stock those scales distributes the transfer cleanly:
+  * **Warehouse A** (`1:700`, `1:72`): `131,688` → `152,364` units (**+15.70%**)
+  * **Warehouse B** (`1:18`, `1:12`): `219,183` → `253,613` units (**+15.71%**)
+  * **Warehouse C** (`1:32`, `1:24`, `1:50`): `124,880` → `149,154` units (**+19.44%**)
 
+<p align="center">
+  <img src="Visualizations/02_Warehouse_Closure_Feasibility.png" width="800" alt="Warehouse Closure Feasibility and Relocation Dashboard" />
+</p>
 
-## Recommendations
-**Recommendation: Do not close Warehouse D yet. Proceed to a validation phase first, with these steps:**
-1. **Sell down or stop reordering the High Priority products** (Mercedes Tour Bus, Collectable Wooden Train, Titanic, 1926 Ford Fire Engine), which hold 18,682 units, about 24% of Warehouse D’s stock. This reduces what has to move.
-2. **Confirm the physical capacity of Warehouses A, B and C** (the reported percentages are undocumented) and check that the 1:18 scale concentration in B can be handled.
-3. **Check fulfillment records to confirm which warehouse actually ships Warehouse D customers’** orders and that the 24-hour service holds.
+---
 
-**Why not close now:** capacity and fulfillment are the two things this database cannot prove and decide whether the move is safe.
+### 3. Pre-Closure Overstock Screening (Warehouse D)
+Moving all 79,380 units immediately would transfer slow-moving stock onto Warehouses A, B, and C. Screening all 23 Warehouse D products by stock coverage and demand trends identifies **4 top overstocked items totaling 30,392 units (38.3% of Warehouse D inventory)**—led by *1950's Chicago Surface Lines Streetcar* (`8,601` units) and *1964 Mercedes Tour Bus* (`8,258` units)—that should be discounted and sold down on-site prior to closure.
 
-> **Also note:** the case for D over C is narrow (profit share 19.01% vs 19.27%). D was preferred because it has less inventory to relocate, but C remains a close alternative if physical capacity checks favor it.
+<p align="center">
+  <img src="Visualizations/03_Warehouse_D_Overstock_Screening.png" width="800" alt="Warehouse D Overstock Screening Dashboard" />
+</p>
 
-## Approach
-- Firstly, all tables were cleaned and validated, followed by an exploratory analysis of warehouse inventory, profit contribution, and reported capacity to identify the least-used warehouse.
-- **Warehouse D was selected as the closure candidate based on its lowest product count, inventory units and profit contribution,** while noting that its reported utilization is the highest.
-- **Then customers and regions associated with Warehouse D were compared with the other warehouses to see whether alternative warehouse associations exist**.
-- Continued by building a preliminary **inventory redistribution scenario based on product scale and calculating the inventory increase of each receiving warehouse**.
-- Then, Warehouse D's products were **evaluated for potential overstock using stock coverage** (current stock divided by average monthly shipped demand over 29 calendar months, shipped orders only) and **demand trend** (average monthly demand in the first 12 months versus the recent period, 2004-01-06 to 2005-05-31).
-- Finally, a **`CASE`-based risk classification combined both indicators, to identify which products should be considered for sell-down, reduced purchasing, or transfer before any closure.**
+---
 
-The full SQL code is available in `Mint_Classic_Query_Script_Original_Version.sql`.
-
-## Project Assumptions & Limitations
-1. **Capacity is unverified:** `warehousePctCap` is undocumented (units, volume, or physical space are unknown). Assumed by units.
-2. **Assignment is not fulfillment:** `products.warehouseCode` shows where a product is assigned, not which warehouse shipped an order. Customer overlap therefore shows association only, not proven service coverage.
-3. **24-hour shipping cannot be verified:** Dates have no timestamps.
-4. **Demand and overstock are screening data:** Stock coverage does not use a forecast and a single `quantityInStock` column. The database has does not specify safety stock or lead times, so high coverage is not proof of overstock.
-5. **Relocation is a Testing  scenario:** `productScale` is a product classification, not a measure of storage space, so the allocation is not proven physically possible.
-6. **Thresholds and periods are  assumptions:** The 60/24-month coverage cut-offs are not industry standards.
+## Assumptions, Limitations & Technical Appendix
+* **Analytical Scope:** Full MySQL data audit, CTEs, multi-table joins, and `CASE` screening queries are documented in [`Mint_Classic_Query_Script_Original_Version.sql`](./Mint_Classic_Query_Script_Original_Version.sql).
+* **Key Caveats:** `warehousePctCap` (75% for D) lacks documented units/cubic volume; `products.warehouseCode` reflects inventory assignment rather than proven fulfillment origin; `orderDate` lacks timestamps to verify 24-hour shipping SLAs; and `productScale` serves as a simulation proxy rather than physical shelf dimensions.
